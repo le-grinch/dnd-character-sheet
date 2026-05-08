@@ -1,0 +1,16 @@
+@if (classesResource.hasValue()) {
+    @let classes = classesResource.value();
+    <select (change)="classIndexUpdated($event)">
+        @for (class of classes; track $index) {
+            <option [value]="class.index">{{ class.name }}</option>
+        }
+</select>
+}
+@else if (classesResource.isLoading()) {
+    <span>LOADING CLASSES...</span>
+}
+
+@if (selectedClassResource.hasValue()) {
+    @let selectedClass = selectedClassResource.value();
+    <button [routerLink]="selectedClass.index">{{selectedClass.name}}</button>
+}

@@ -1,0 +1,13 @@
+@if (classResource.isLoading()) {
+    <span>IS LOADING...</span>
+}
+@else if (classResource.hasValue()) {
+    @let class = classResource.value();
+    <ul>
+        @for (subclass of class.subclasses; track $index) {
+            <li>
+                {{ subclass.name }}
+            </li>
+        }
+    </ul>
+}
