@@ -1,0 +1,7 @@
+<label>
+    <span>{{label()}}</span>
+    @if (isRequired()) {
+        <span class="ml-1" [class.text-red-500]="!hasValue()">*</span>
+    }
+    <ng-content/>
+</label>
