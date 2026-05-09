@@ -1,8 +1,8 @@
-@if (classResource.isLoading()) {
+@if (selectedClassResource.isLoading()) {
     <span>IS LOADING...</span>
 }
-@else if (classResource.hasValue()) {
-    @let class = classResource.value();
+@else if (selectedClassResource.hasValue()) {
+    @let class = selectedClassResource.value();
     <ul>
         @for (subclass of class.subclasses; track $index) {
             <li>

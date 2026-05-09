@@ -1,4 +1,4 @@
-import { Component, computed, contentChild, input, viewChild } from '@angular/core';
+import { Component, computed, contentChild, input } from '@angular/core';
 import { NgControl, Validators } from '@angular/forms';
 
 @Component({

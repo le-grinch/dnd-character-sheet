@@ -1,0 +1,11 @@
+@if (allClassesResource.hasValue()) {
+    <select [(ngModel)]="value">
+        <option [ngValue]="null"></option>
+        @for (class of allClassesResource.value().results; track $index) {
+        <option [ngValue]="class">{{ class.name }}</option>
+        }
+    </select>
+}
+@else if (allClassesResource.isLoading()) {
+    <span>LOADING...</span>
+}

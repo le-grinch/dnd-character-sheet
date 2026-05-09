@@ -1,21 +1,9 @@
-@if (classesResource.hasValue()) {
-    @let classes = classesResource.value();
-    <form [formRoot]="dndHomeForm">
-        <app-dnd-label label="Select class">
-            <select [formField]="dndHomeForm.classIndex">
-                <option [ngValue]="''"></option>
-                @for (class of classes; track $index) {
-                <option [value]="class.index">{{ class.name }}</option>
-                }
-            </select>
-        </app-dnd-label>
-        
-        @if (selectedClassResource.hasValue()) {
-            @let selectedClass = selectedClassResource.value();
-            <button class="cursor-pointer disabled:cursor-none" type="submit" [disabled]="!dndHomeForm().valid()">{{selectedClass.name}}</button>
-        }
-    </form>
-}
-@else if (classesResource.isLoading()) {
-    <span>LOADING CLASSES...</span>
-}
+<form [formRoot]="dndHomeForm">
+    <app-dnd-label label="Select class">
+        <app-dnd-class-select [formField]="dndHomeForm.dndClass"></app-dnd-class-select>
+    </app-dnd-label>
+    
+    @if (dndHomeForm.dndClass().value(); as dndClass) {
+        <button class="cursor-pointer disabled:cursor-none" type="submit" [disabled]="!dndHomeForm().valid()">{{dndClass.name}}</button>
+    }
+</form>

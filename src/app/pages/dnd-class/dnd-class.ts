@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { httpResource } from '@angular/common/http';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { tap, filter, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { DndClassResponse } from '../../models/dnd-class.response';
 import { ActivatedRoute } from '@angular/router';
-import { EMPTY, map } from 'rxjs';
-import { DndApi } from '../../services/dnd-api';
 
 @Component({
   selector: 'app-dnd-class',
@@ -11,16 +13,21 @@ import { DndApi } from '../../services/dnd-api';
   styleUrl: './dnd-class.css',
 })
 export class DndClass {
-  route = inject(ActivatedRoute);
-  dndApi = inject(DndApi);
-  
-  classIndex = toSignal(this.route.params.pipe(map(x => x['classIndex'] as string)));
+  activatedRoute = inject(ActivatedRoute);
 
-  classResource = rxResource({
-      params: () => {
-        const classIndex = this.classIndex();
-        return classIndex != null ? { classIndex } : null;
-      },
-      stream: ({params}) => params == null ? EMPTY : this.dndApi.getClass(params.classIndex)
-    })
+  selectedClassIndexInRouteResource = rxResource({
+    stream: () => this.activatedRoute.params.pipe(
+      tap(x => {console.log(x)}),
+      filter(x => x['classIndex'] != null),
+      map(x => x['classIndex'] as string)
+    )
+  });
+
+  selectedClassResource =  httpResource<DndClassResponse>(() => {
+    const selectedClassIndex = this.selectedClassIndexInRouteResource.value();
+    if (selectedClassIndex == null || selectedClassIndex == '') {
+      return undefined;
+    }
+    return { url: `${environment.restApiUrlBase}/2014/classes/${selectedClassIndex}`, method: 'GET' }
+  });
 }

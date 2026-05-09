@@ -1,49 +1,35 @@
-import { Component, computed, inject, model } from '@angular/core';
+import { Component, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DndApi } from '../../services/dnd-api';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { EMPTY } from 'rxjs';
-import { Router, RouterLink } from "@angular/router";
+import { Router } from "@angular/router";
 import { form, FormRoot, FormField, required } from '@angular/forms/signals';
 import { DndLabel } from "../../components/dnd-label/dnd-label";
+import { DndClassResponse } from '../../models/dnd-class.response';
+import { DndClassSelect } from '../../components/dnd-class-select/dnd-class-select';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, FormRoot, DndLabel, FormField],
+  imports: [FormsModule, FormRoot, DndLabel, FormField, DndClassSelect],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
-  dndApi = inject(DndApi);
-  nav = inject(Router);
+  router = inject(Router);
 
-  dndHomeModel = model<{classIndex: string}>({classIndex: ''});
+  dndHomeModel = model<{ dndClass: DndClassResponse | null }>({ dndClass: null });
 
   dndHomeForm = form(
     this.dndHomeModel,
     (sp) => {
-      required(sp.classIndex);
+      required(sp.dndClass);
     },
     {
       submission: {
         action: async (x) => {
-          this.nav.navigateByUrl(x.classIndex().value());
+          const dndClass = x.dndClass().value();
+          if (dndClass != null)
+            this.router.navigateByUrl(dndClass.index!);
         }
       }
     }
   );
-
-  classesResource = rxResource({
-    stream: () => {
-      return this.dndApi.getAllClasses()
-    }
-  })
-
-  selectedClassResource = rxResource({
-    params: () => {
-      const classIndex = this.dndHomeForm.classIndex().value();
-      return classIndex != '' ? { classIndex } : null;
-    },
-    stream: ({params}) => params == null ? EMPTY : this.dndApi.getClass(params.classIndex)
-  })
 }
